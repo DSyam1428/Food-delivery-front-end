@@ -1,4 +1,5 @@
-import { createBrowserRouter, Route, Routes } from "react-router";
+import { createBrowserRouter } from "react-router";
+import Login from "../pages/login/login";
 import App from "../App";
 
 const router = createBrowserRouter([
@@ -13,6 +14,10 @@ const router = createBrowserRouter([
             {
                 path: "Menu",
                 element: <div>Menu</div>
+            },
+            {
+                path: "login",
+                element: <Login />
             }
         ]
     }

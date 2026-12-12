@@ -8,6 +8,8 @@
   --bg-primary: #fa3b01;
   --bg-secondary: #e5ebf5;
   --bg-black: #111827;
+  --bg-gray: #f3f4f6;
+  --bg-light: #ffffff;
   --border: #e5e4e7;
   --code-bg: #f4f3ec;
   --shadow:
@@ -47,7 +49,6 @@
 
 html {
  scroll-behavior: smooth;
- cursor: pointer;
 }
 
 body {
