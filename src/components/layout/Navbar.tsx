@@ -8,7 +8,7 @@ import {
 import { IoMdNotificationsOutline } from "react-icons/io";
 import { IoCartOutline } from "react-icons/io5";
 import "./Navbar.scss";
-
+ 
 interface NavItem {
   id: string;
   to: string;
