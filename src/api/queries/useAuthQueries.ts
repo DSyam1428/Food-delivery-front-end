@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import axiosClient from '../axiosClient'
+import type { ISignup } from '../../types/signup';
 
 const useAuthQueries = () => {
   const initialToken = async () => {
@@ -20,13 +21,13 @@ const useAuthQueries = () => {
     });
   }
 
-  const register = async (user: { name: string; email: string; password: string }) => {
-    const response = await axiosClient.post('/auth/register', user)
+  const register = async (user: ISignup) => {
+    const response = await axiosClient.post('/Users/Register', user)
     return response.data
   }
 
   const logout = async () => {
-    const response = await axiosClient.post('/auth/logout')
+    const response = await axiosClient.post('/Users/Logout')
     return response.data
   }
 
