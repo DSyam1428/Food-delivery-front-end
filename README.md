@@ -2,6 +2,13 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Authentication
+
+Authentication requests, mutations, types, and the current-user hook are in
+`src/features/auth`. Login and signup cache the returned user; logout clears
+it. `useCurrentUser` reads this in-memory cache and does not fetch a user.
+The cache is lost on refresh because there is no current-user endpoint yet.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

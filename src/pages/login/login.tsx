@@ -5,7 +5,7 @@ import "./login.scss";
 import { IoClose, IoPhonePortrait } from "react-icons/io5";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { MdOutlineMail } from "react-icons/md";
-import useAuthQueries from "../../api/queries/useAuthQueries";
+import { useLogin } from "../../features/auth/useAuthMutations";
 
 type LoginMethod = "mobile" | "email";
 
@@ -15,7 +15,6 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
-  const { useLogin } = useAuthQueries();
   const loginMutation = useLogin();
 
 

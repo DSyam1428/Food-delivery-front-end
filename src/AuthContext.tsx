@@ -1,7 +1,7 @@
 // AuthContext.tsx
 import { createContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import useAuthQueries from './api/queries/useAuthQueries'
+import { initialToken } from './features/auth/api'
 
 const AuthContext = createContext<{ guestToken: string | null }>({ guestToken: null });
 
@@ -9,24 +9,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [guestToken, setGuestToken] = useState<string | null>(() =>
     localStorage.getItem('guestToken')
   );
-  const { initialToken } = useAuthQueries();
 
   // Store in localStorage + Context for redundancy
   useEffect(() => {
-    if (guestToken) return;
-
     let cancelled = false;
 
-    initialToken().then(newToken => {
+    initialToken().then(({ requestToken }) => {
       if (cancelled) return;
-      localStorage.setItem('guestToken', newToken);
-      setGuestToken(newToken);
+      localStorage.setItem('guestToken', requestToken);
+      setGuestToken(requestToken);
+    }).catch(error => {
+      if (!cancelled) console.error("Failed to fetch antiforgery token:", error);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [guestToken, initialToken]);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ guestToken }}>

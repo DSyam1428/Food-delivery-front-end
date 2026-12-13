@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { IoClose } from "react-icons/io5";
 import "./signup.scss";
-import useAuthQueries from '../../api/queries/useAuthQueries';
-import type { ISignup } from '../../types/signup';
+import { useRegister } from "../../features/auth/useAuthMutations";
+import type { ISignup } from "../../features/auth/types";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ const Signup = () => {
     country: "",
     image: "",
   });
-  const { register } = useAuthQueries();
+  const registerMutation = useRegister();
 
   const handleClose = () => {
     navigate(-1);
@@ -29,14 +29,14 @@ const Signup = () => {
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    try {
-       register(formData);
-      setSubmitMessage("Signup successful!");
-      // You can navigate to another page or perform additional actions here
-    } catch (error) {
-        console.log(error);
-      setSubmitMessage("Signup failed. Please try again.");
-    }
+    setSubmitMessage("");
+    registerMutation.mutate(formData, {
+      onSuccess: () => setSubmitMessage("Signup successful!"),
+      onError: (error) => {
+        console.error("Signup failed:", error);
+        setSubmitMessage("Signup failed. Please try again.");
+      },
+    });
   };
 
   return (
@@ -195,8 +195,8 @@ const Signup = () => {
           {submitMessage && (
             <p className="signup-message" role="status">{submitMessage}</p>
           )}
-          <button type="submit" className="signup-submit-button">
-            Sign Up
+          <button type="submit" className="signup-submit-button" disabled={registerMutation.isPending}>
+            {registerMutation.isPending ? "Signing up..." : "Sign Up"}
           </button>
         </form>
       </div>
