@@ -82,7 +82,9 @@ const Navbar = () => (
               <NavItem key={item.id} item={item} />
             ))}
             <div className="navbar-nav-profile">
-              <Link to="Profile"><FaRegUser size={15} /></Link>
+              <Link to="login">
+                <FaRegUser size={15} />
+              </Link>
               <span className="navbar-nav-profile-text">Login</span>
             </div>
           </div>
