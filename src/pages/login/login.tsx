@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { isAxiosError } from "axios";
 import "./login.scss";
 import { IoClose, IoPhonePortrait } from "react-icons/io5";
+import { IoIosArrowRoundForward } from "react-icons/io";
 import { MdOutlineMail } from "react-icons/md";
-import useAuthQueries from "../../api/queries/useAuthQueries";
+import { useLogin } from "../../features/auth/useAuthMutations";
 
 type LoginMethod = "mobile" | "email";
 
@@ -14,7 +15,6 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
-  const { useLogin } = useAuthQueries();
   const loginMutation = useLogin();
 
 
@@ -117,6 +117,11 @@ const Login = () => {
             {loginMutation.isPending ? "Sending OTP..." : "Send OTP"}
           </button>
         </form>
+        {/* Don't have an account? */}
+        <div className="login-footer">
+          <span>New to BiteNow?</span>
+          <Link className="signup-link" to="/signup">Create Account <IoIosArrowRoundForward size={24} /></Link>
+        </div>
 
         {/* Footer link */}
         <button className="footer-text" onClick={handleClose}>Skip & Continue as Guest</button>
