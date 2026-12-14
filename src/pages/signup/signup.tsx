@@ -37,6 +37,7 @@ const Signup = () => {
         setSubmitMessage("Signup failed. Please try again.");
       },
     });
+    navigate(-2);
   };
 
   return (

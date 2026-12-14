@@ -1,13 +1,40 @@
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import {
   FaHome,
   FaRegHeart,
   FaRegClock,
-  FaRegUser
+  FaRegUser,
+  FaAngleDown,
+  FaStar,
+  FaHandsHelping,
 } from "react-icons/fa";
 import { IoMdNotificationsOutline } from "react-icons/io";
-import { IoCartOutline } from "react-icons/io5";
+import { IoCartOutline, IoLogOut } from "react-icons/io5";
+import { BsBoxSeam } from "react-icons/bs";
+import { GrLocationPin } from "react-icons/gr";
+import { GoGear } from "react-icons/go";
+import { MdOutlinePayments } from "react-icons/md";
 import "./Navbar.scss";
+import { useCurrentUser } from "../../features/auth/useCurrentUser";
+import { useLogout } from "../../features/auth/useAuthMutations";
+
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
+const menuItems = [
+  { id: "profile", label: "My Profile", icon: <FaRegUser size={14} color="#fa3b01" /> },
+  { id: "orders", label: "Past Orders", icon: <BsBoxSeam size={14} color="#2563eb" /> },
+  { id: "addresses", label: "Saved Addresses", icon: <GrLocationPin size={14} color="#16a34a" /> },
+  { id: "payments", label: "Payment Methods", icon: <MdOutlinePayments size={14} color="#9333ea" /> },
+  { id: "settings", label: "Account Settings", icon: <GoGear size={14} color="#4b5563" /> },
+  { id: "help", label: "Help", icon: <FaHandsHelping size={14} color="#0891b2" /> },
+];
  
 interface NavItem {
   id: string;
@@ -61,8 +88,45 @@ const NavItem = ({ item }: { item: NavItem }) => (
   </div>
 );
 
-const Navbar = () => (
-  <header className="navbar">
+
+const Navbar = () => {
+  const user = useCurrentUser();
+  const navigate = useNavigate();
+  const logoutMutation = useLogout();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!profileRef.current?.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
+
+  const handleLogin = () => {
+    navigate("/login");
+  };
+
+  const handleLogout = () => {
+    setIsMenuOpen(false);
+    logoutMutation.mutate(undefined, { onSuccess: () => navigate("/login") });
+  };
+
+  return(
+  <header className={`navbar${user ? " navbar--signed-in" : ""}`}>
     <div className="navbar-child">
       <div className="navbar-container">
         <div className="navbar-brand">
@@ -81,17 +145,81 @@ const Navbar = () => (
             {navItems.map((item) => (
               <NavItem key={item.id} item={item} />
             ))}
-            <div className="navbar-nav-profile">
-              <Link to="login">
-                <FaRegUser size={15} />
-              </Link>
-              <span className="navbar-nav-profile-text">Login</span>
+            <div ref={profileRef} className={`navbar-nav-profile${user ? " navbar-nav-profile--signed-in" : ""}`}>
+              {user ? (
+                <>
+                <button
+                  type="button"
+                  className="navbar-nav-profile-signed-in-container"
+                  aria-haspopup="menu"
+                  aria-expanded={isMenuOpen}
+                  onClick={() => setIsMenuOpen((open) => !open)}
+                >
+                  {/* <span className="navbar-nav-profile-avatar" aria-hidden="true">
+                    <FaRegUser size={14} />
+                  </span> */}
+                  <span className="navbar-nav-profile-signed-in-container-header-initials">{getInitials(user.name)}</span>
+                  <span className="navbar-nav-profile-text" title={user.name}>{user.name}</span>
+                  <FaAngleDown
+                    size={14}
+                    className={`navbar-nav-profile-chevron${isMenuOpen ? " navbar-nav-profile-chevron--open" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isMenuOpen && (
+                <div className="navbar-nav-profile-signed-in-dropdown-container" role="menu">
+                  <div className="navbar-nav-profile-signed-in-dropdown-header">
+                    <div className="navbar-nav-profile-signed-in-dropdown-header-content">
+                     <span className="navbar-nav-profile-signed-in-dropdown-header-initials">{getInitials(user.name)}</span>
+                     <div className="navbar-nav-profile-signed-in-dropdown-header-userdetails">
+                     <span className="navbar-nav-profile-signed-in-dropdown-header-name">{user.name}</span>
+                     <span className="navbar-nav-profile-signed-in-dropdown-header-email">{user.email}</span>
+                     </div>
+                    </div>
+                    <div className="navbar-nav-profile-signed-in-dropdown-header-subscription">
+                      <span className="navbar-nav-profile-signed-in-dropdown-header-subscription-text"><FaStar size={14} color="gold"/> BiteNow Gold</span>
+                      <span>1 order</span>
+                    </div>
+                  </div>
+                  <div className="navbar-nav-profile-signed-in-dropdown-body">
+                    {menuItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="menuitem"
+                        className="navbar-nav-profile-signed-in-dropdown-body-item-group"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        {item.icon} <span>{item.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="navbar-nav-profile-signed-in-dropdown-footer">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="navbar-nav-profile-signed-in-dropdown-footer-logout-button"
+                      onClick={handleLogout}
+                      disabled={logoutMutation.isPending}
+                    >
+                      <IoLogOut size={20} color="#dc2626" /> <span className="navbar-nav-profile-signed-in-dropdown-footer-logout-button-text">Logout</span>
+                    </button>
+                  </div>
+                </div>
+                )}
+                </>
+              ) : (
+                <button className="navbar-nav-profile-login-button" onClick={handleLogin}>
+                    <FaRegUser size={15} />
+                  <span className="navbar-nav-profile-text">Login</span>
+                </button>
+              )}
             </div>
           </div>
         </nav>
       </div>
     </div>
   </header>
-);
+)};
 
 export default Navbar;
