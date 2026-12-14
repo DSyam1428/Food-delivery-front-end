@@ -122,7 +122,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     setIsMenuOpen(false);
-    logoutMutation.mutate(undefined, { onSuccess: () => navigate("/login") });
+    logoutMutation.mutate(undefined, { onSuccess: () => navigate(-1) });
   };
 
   return(
