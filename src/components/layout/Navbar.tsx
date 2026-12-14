@@ -145,13 +145,6 @@ const Navbar = () => {
             {navItems.map((item) => (
               <NavItem key={item.id} item={item} />
             ))}
-<<<<<<< Updated upstream
-            <div className="navbar-nav-profile">
-              <Link to="login">
-                <FaRegUser size={15} />
-              </Link>
-              <span className="navbar-nav-profile-text">Login</span>
-=======
             <div ref={profileRef} className={`navbar-nav-profile${user ? " navbar-nav-profile--signed-in" : ""}`}>
               {user ? (
                 <>
@@ -221,7 +214,6 @@ const Navbar = () => {
                   <span className="navbar-nav-profile-text">Login</span>
                 </button>
               )}
->>>>>>> Stashed changes
             </div>
           </div>
         </nav>
