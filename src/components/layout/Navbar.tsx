@@ -18,6 +18,7 @@ import { MdOutlinePayments } from "react-icons/md";
 import "./Navbar.scss";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 import { useLogout } from "../../features/auth/useAuthMutations";
+import { initialToken } from "../../features/auth/api";
 
 const getInitials = (name: string) =>
   name
@@ -122,7 +123,14 @@ const Navbar = () => {
 
   const handleLogout = () => {
     setIsMenuOpen(false);
-    logoutMutation.mutate(undefined, { onSuccess: () => navigate(-1) });
+    logoutMutation.mutate(undefined, { onSuccess: () => {
+      navigate("/");
+      initialToken().then(({ requestToken }) => {
+        localStorage.setItem("guestToken", requestToken);
+      }).catch(error => {
+        console.error("Failed to fetch guest token:", error);
+      });
+    }});
   };
 
   return(

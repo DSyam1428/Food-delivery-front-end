@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { login, logout, register } from "./api";
+import {  login, logout, register } from "./api";
 import { currentUserKey } from "./useCurrentUser";
-import type { ILoginResponse } from "./types";
+import type { IUser } from "./types";
 
-const cacheUser = (queryClient: QueryClient, user: ILoginResponse) => {
+const cacheUser = (queryClient: QueryClient, user: IUser) => {
   queryClient.setQueryDefaults(currentUserKey, { gcTime: Infinity });
   queryClient.setQueryData(currentUserKey, user);
 };
@@ -25,8 +25,10 @@ export const useRegister = () => {
 
   return useMutation({
     mutationFn: register,
-    onSuccess: (user) => {
-      cacheUser(queryClient, user);
+    onSuccess: (response) => {
+      if (response.data) {
+        cacheUser(queryClient, response.data);
+      }
     },
   });
 };
@@ -39,6 +41,7 @@ export const useLogout = () => {
     onSuccess: () =>  { 
       queryClient.resetQueries({ queryKey: currentUserKey, exact: true });
       queryClient.clear();
+      localStorage.removeItem("guestToken");
     },
   });
 };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { isAxiosError } from "axios";
 import "./login.scss";
@@ -6,6 +6,7 @@ import { IoClose, IoPhonePortrait } from "react-icons/io5";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { MdOutlineMail } from "react-icons/md";
 import { useLogin } from "../../features/auth/useAuthMutations";
+import { initialToken } from "../../features/auth/api";
 
 type LoginMethod = "mobile" | "email";
 
@@ -25,15 +26,29 @@ const Login = () => {
     navigate(-1);
   }
 
-  const handleLogin = () => {
-    if (!inputValue || !password) {
+  const handleLogin = (event?: FormEvent<HTMLFormElement>) => {
+    event?.preventDefault();
+    const identifier = inputValue.trim();
+
+    if (!identifier || !password) {
       setErrorMessage("Please fill in all fields");
       return;
     }
 
+    if (isMobileMethod) {
+      const phone = identifier.replace(/\D/g, "");
+      if (phone.length !== 10) {
+        setErrorMessage("Please enter a valid 10-digit mobile number");
+        return;
+      }
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+      setErrorMessage("Please enter a valid email address");
+      return;
+    }
+
     const credentials = isMobileMethod
-      ? { phone: inputValue, password }
-      : { email: inputValue, password };
+      ? { phone: identifier.replace(/\D/g, ""), password }
+      : { email: identifier, password };
 
     loginMutation.mutate(credentials, {
       onSuccess: () => {
@@ -41,12 +56,34 @@ const Login = () => {
         navigate("/");
       },
       onError: (error) => {
-        console.error("Login failed:", error);
-        const errorMsg = (isAxiosError<{ message?: string }>(error) && error.response?.data?.message) || "Login failed. Please check your credentials.";
+        const errorMsg =
+          (isAxiosError<{ message?: string; Error?: Array<{ message: string }> }>(error) &&
+            (error.response?.data?.message ||
+              error.response?.data?.Error?.[0]?.message)) ||
+          (error instanceof Error ? error.message : null) ||
+          "Login failed. Please check your credentials.";
         setErrorMessage(errorMsg);
-      }
-    });
+      },
+      onSettled: () => {
+            initialToken().then(({ requestToken }) => {
+              localStorage.setItem("guestToken", requestToken);
+            }).catch(error => {
+              console.error("Failed to fetch guest token:", error);
+            });
+          }
+    },
+  );
   }
+
+  const handleMethodChange = (method: LoginMethod) => {
+    setLoginMethod(method);
+    setInputValue("");
+    setErrorMessage("");
+  };
+
+  const handleOtp = () => {
+    setErrorMessage("OTP login is not available yet.");
+  };
 
   return (
     <div className="login-page">
@@ -70,7 +107,8 @@ const Login = () => {
         <div className="login-method-selector">
           <button
             className={`login-method-btn ${isMobileMethod ? "active" : ""}`}
-            onClick={() => setLoginMethod("mobile")}
+            type="button"
+            onClick={() => handleMethodChange("mobile")}
             aria-pressed={isMobileMethod}
           >
             <IoPhonePortrait size={20} />
@@ -78,7 +116,8 @@ const Login = () => {
           </button>
           <button
             className={`login-method-btn ${!isMobileMethod ? "active" : ""}`}
-            onClick={() => setLoginMethod("email")}
+            type="button"
+            onClick={() => handleMethodChange("email")}
             aria-pressed={!isMobileMethod}
           >
             <MdOutlineMail size={20} />
@@ -87,7 +126,7 @@ const Login = () => {
         </div>
 
         {/* Login form */}
-        <form className="login-form" onSubmit={(e) => e.preventDefault()}>
+        <form className="login-form" onSubmit={handleLogin}>
           <div className="login-input-container">
             {isMobileMethod && <span className="input-prefix">+91</span>}
             <input
@@ -96,6 +135,8 @@ const Login = () => {
               placeholder={placeholder}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
+              autoComplete={isMobileMethod ? "tel" : "email"}
+              inputMode={isMobileMethod ? "tel" : "email"}
               required
             />
           </div>
@@ -105,16 +146,17 @@ const Login = () => {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
             />
             <span className="input-error">{errorMessage}</span>
           </div>
-          <button type="button" className="login-submit-btn" onClick={handleLogin} disabled={loginMutation.isPending}>
+          <button type="submit" className="login-submit-btn" disabled={loginMutation.isPending}>
             {loginMutation.isPending ? "Logging in..." : "Login"}
           </button>
           <div className="login-or">--or--</div>
-          <button type="submit" className="login-submit-btn" onClick={handleLogin} disabled={loginMutation.isPending}>
-            {loginMutation.isPending ? "Sending OTP..." : "Send OTP"}
+          <button type="button" className="login-submit-btn" onClick={handleOtp}>
+            Send OTP
           </button>
         </form>
         {/* Don't have an account? */}

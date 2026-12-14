@@ -8,7 +8,14 @@ export const initialToken = async () => {
 
 export const login = async (credentials: ILogin) => {
   const response = await axiosClient.post<ILoginResponse>("/Users/Login", credentials);
-  return response.data;
+  const loginResponse = response.data;
+  if (!loginResponse || loginResponse.isSuccess === false) {
+    throw new Error(loginResponse?.message || "Login failed");
+  }
+  if (!loginResponse.data) {
+    throw new Error("Login succeeded but user details were missing");
+  }
+  return loginResponse.data;
 };
 
 export const register = async (user: ISignup) => {
