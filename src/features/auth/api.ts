@@ -17,5 +17,5 @@ export const register = async (user: ISignup) => {
 };
 
 export const logout = async () => {
-  await axiosClient.post("/Users/Logout");
+  await axiosClient.post("/Users/logout");
 };

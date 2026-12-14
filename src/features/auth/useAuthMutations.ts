@@ -36,6 +36,9 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: logout,
-    onSuccess: () => queryClient.resetQueries({ queryKey: currentUserKey, exact: true }),
+    onSuccess: () =>  { 
+      queryClient.resetQueries({ queryKey: currentUserKey, exact: true });
+      queryClient.clear();
+    },
   });
 };
