@@ -147,7 +147,9 @@ const Navbar = () => {
             ))}
 <<<<<<< Updated upstream
             <div className="navbar-nav-profile">
-              <Link to="Profile"><FaRegUser size={15} /></Link>
+              <Link to="login">
+                <FaRegUser size={15} />
+              </Link>
               <span className="navbar-nav-profile-text">Login</span>
 =======
             <div ref={profileRef} className={`navbar-nav-profile${user ? " navbar-nav-profile--signed-in" : ""}`}>
