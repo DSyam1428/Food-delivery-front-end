@@ -20,13 +20,15 @@ import { useCurrentUser } from "../../features/auth/useCurrentUser";
 import { useLogout } from "../../features/auth/useAuthMutations";
 import { initialToken } from "../../features/auth/api";
 
-const getInitials = (name: string) =>
-  name
+const getInitials = (name: string | undefined) => {
+  if (!name) return "";
+  return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+}
 
 const menuItems = [
   { id: "profile", label: "My Profile", icon: <FaRegUser size={14} color="#fa3b01" /> },
@@ -91,7 +93,7 @@ const NavItem = ({ item }: { item: NavItem }) => (
 
 
 const Navbar = () => {
-  const user = useCurrentUser();
+  const {data: user, isLoading} = useCurrentUser();
   const navigate = useNavigate();
   const logoutMutation = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -163,9 +165,6 @@ const Navbar = () => {
                   aria-expanded={isMenuOpen}
                   onClick={() => setIsMenuOpen((open) => !open)}
                 >
-                  {/* <span className="navbar-nav-profile-avatar" aria-hidden="true">
-                    <FaRegUser size={14} />
-                  </span> */}
                   <span className="navbar-nav-profile-signed-in-container-header-initials">{getInitials(user.name)}</span>
                   <span className="navbar-nav-profile-text" title={user.name}>{user.name}</span>
                   <FaAngleDown

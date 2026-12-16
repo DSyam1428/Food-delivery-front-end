@@ -38,10 +38,11 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: logout,
-    onSuccess: () =>  { 
+    onSuccess: async() =>  { 
       queryClient.resetQueries({ queryKey: currentUserKey, exact: true });
       queryClient.clear();
       localStorage.removeItem("guestToken");
+      await queryClient.invalidateQueries({ queryKey: ["auth"], exact: true });
     },
   });
 };
