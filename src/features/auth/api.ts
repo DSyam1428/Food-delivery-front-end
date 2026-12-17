@@ -6,7 +6,7 @@ export const initialToken = async () => {
   return response.data;
 };
 
-export const login = async (credentials: ILogin) => {
+export const login = async (credentials: ILogin) : Promise<ILoginResponse>  => {
   const response = await axiosClient.post<ILoginResponse>("/Users/Login", credentials);
   const loginResponse = response.data;
   if (!loginResponse || loginResponse.isSuccess === false) {
@@ -15,7 +15,7 @@ export const login = async (credentials: ILogin) => {
   if (!loginResponse.data) {
     throw new Error("Login succeeded but user details were missing");
   }
-  return loginResponse.data;
+  return loginResponse;
 };
 
 export const register = async (user: ISignup) => {
