@@ -39,3 +39,26 @@ export interface ISignup {
   country?: string;
   image?: string;
 }
+
+export interface ISignupResponse {
+  isSuccess: boolean;
+  message?: string;
+  data?: IUser;
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
+}
+
+export interface ILogoutResponse {
+  isSuccess: boolean;
+  message?: string;
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
+}
+
+export interface IAuthQueryResponse {
+  isSuccess: boolean;
+  message?: string;
+  data?: { isAuthenticated: boolean };
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
+}

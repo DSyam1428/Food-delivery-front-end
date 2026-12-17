@@ -1,5 +1,5 @@
 import axiosClient from "../../api/axiosClient";
-import type { ILogin, ILoginResponse, ISignup, IUser } from "./types";
+import type { ILogin, ILoginResponse, ISignup, IUser, IAuthQueryResponse } from "./types";
 
 export const initialToken = async () => {
   const response = await axiosClient.get<{ requestToken: string }>("/Antiforgery/token");
@@ -29,9 +29,14 @@ export const getCurrentUser = async () => {
   return currentUser?.data;
 };
 
-export const isAuthenticated = async () => {
-  const response = await axiosClient.get("/Users/getusersession");
-  return response?.data?.isAuthenticated;
+export const isAuthenticated = async () : Promise<boolean> => {
+  const response = await axiosClient.get<IAuthQueryResponse>("/Users/getusersession");
+  const sessionData = response?.data;
+  if (sessionData.isSuccess === false || !sessionData.data) {
+    return false;
+  }
+
+  return sessionData.data.isAuthenticated;
 };
 
 export const logout = async () => {

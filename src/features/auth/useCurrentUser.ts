@@ -7,7 +7,7 @@ export const currentUserKey = ["user"] as const;
 
 export const useCurrentUser = () => {
   const { data: isAuthenticated } = useAuthQuery();
-  console.log(isAuthenticated)
+
   const { data, isLoading } = useQuery<IUser>({
     queryKey: currentUserKey,
     queryFn: getCurrentUser,
