@@ -4,7 +4,7 @@ export interface ILogin {
   password: string;
 }
 
-export interface ILoginResponse {
+export interface IUser {
   id: number;
   name: string;
   email: string;
@@ -16,6 +16,14 @@ export interface ILoginResponse {
   country: string;
   postalcode: string;
   profilepicture: string | null;
+}
+
+export interface ILoginResponse {
+  isSuccess: boolean;
+  message?: string;
+  data?: IUser;
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
 }
 
 export interface ISignup {
@@ -30,4 +38,27 @@ export interface ISignup {
   postalcode?: string;
   country?: string;
   image?: string;
+}
+
+export interface ISignupResponse {
+  isSuccess: boolean;
+  message?: string;
+  data?: IUser;
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
+}
+
+export interface ILogoutResponse {
+  isSuccess: boolean;
+  message?: string;
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
+}
+
+export interface IAuthQueryResponse {
+  isSuccess: boolean;
+  message?: string;
+  data?: { isAuthenticated: boolean };
+  Error?: Array<{ code: string; Field: string; message: string }>;
+  traceId?: string;
 }

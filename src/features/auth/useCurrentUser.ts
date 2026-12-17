@@ -1,14 +1,19 @@
-import { skipToken, useQuery } from "@tanstack/react-query";
-import type { ILoginResponse } from "./types";
+import {  useQuery } from "@tanstack/react-query";
+import { getCurrentUser } from "./api";
+import type { IUser } from "./types";
+import { useAuthQuery } from "./useAuthQuery";
 
 export const currentUserKey = ["user"] as const;
 
 export const useCurrentUser = () => {
-  const { data } = useQuery<ILoginResponse>({
+  const { data: isAuthenticated } = useAuthQuery();
+
+  const { data, isLoading } = useQuery<IUser>({
     queryKey: currentUserKey,
-    queryFn: skipToken,
+    queryFn: getCurrentUser,
     gcTime: Infinity,
+    enabled: isAuthenticated === true,
   });
 
-  return data;
+  return { data, isLoading };
 };

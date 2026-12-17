@@ -1,5 +1,5 @@
 import axiosClient from "../../api/axiosClient";
-import type { ILogin, ILoginResponse, ISignup } from "./types";
+import type { ILogin, ILoginResponse, ISignup, IUser, IAuthQueryResponse } from "./types";
 
 export const initialToken = async () => {
   const response = await axiosClient.get<{ requestToken: string }>("/Antiforgery/token");
@@ -8,12 +8,35 @@ export const initialToken = async () => {
 
 export const login = async (credentials: ILogin) => {
   const response = await axiosClient.post<ILoginResponse>("/Users/Login", credentials);
-  return response.data;
+  const loginResponse = response.data;
+  if (!loginResponse || loginResponse.isSuccess === false) {
+    throw new Error(loginResponse?.message || "Login failed");
+  }
+  if (!loginResponse.data) {
+    throw new Error("Login succeeded but user details were missing");
+  }
+  return loginResponse.data;
 };
 
 export const register = async (user: ISignup) => {
   const response = await axiosClient.post<ILoginResponse>("/Users/Register", user);
   return response.data;
+};
+
+export const getCurrentUser = async () => {
+  const response = await axiosClient.get<{ data: IUser }>("/Users/currentUser");
+  const currentUser = response.data;
+  return currentUser?.data;
+};
+
+export const isAuthenticated = async () : Promise<boolean> => {
+  const response = await axiosClient.get<IAuthQueryResponse>("/Users/getusersession");
+  const sessionData = response?.data;
+  if (sessionData.isSuccess === false || !sessionData.data) {
+    return false;
+  }
+
+  return sessionData.data.isAuthenticated;
 };
 
 export const logout = async () => {
