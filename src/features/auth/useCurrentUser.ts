@@ -6,14 +6,14 @@ import { useAuthQuery } from "./useAuthQuery";
 export const currentUserKey = ["user"] as const;
 
 export const useCurrentUser = () => {
-  const { data: isAuthenticated } = useAuthQuery();
+  const { data: isAuthenticated, isLoading: isAuthLoading } = useAuthQuery();
 
-  const { data, isLoading } = useQuery<IUser>({
+  const { data: user, isLoading: isUserLoading } = useQuery<IUser>({
     queryKey: currentUserKey,
     queryFn: getCurrentUser,
     gcTime: Infinity,
     enabled: isAuthenticated === true,
   });
 
-  return { data, isLoading };
+  return { data: user, isLoading: isAuthLoading || isUserLoading };
 };

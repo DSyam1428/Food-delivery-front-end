@@ -14,8 +14,12 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: login,
-    onSuccess: (user) => {
-      cacheUser(queryClient, user);
+    onSuccess: async (response) => {
+      if (!response.data) {
+        throw new Error("Login succeeded but user details were missing");
+      }
+      cacheUser(queryClient, response.data);
+      await queryClient.invalidateQueries({ queryKey: ["auth"], exact: true });
     },
   });
 };
