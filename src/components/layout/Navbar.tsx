@@ -30,8 +30,8 @@ const getInitials = (name: string | undefined) => {
     .join("");
 }
 
-const menuItems = [
-  { id: "profile", label: "My Profile", icon: <FaRegUser size={14} color="#fa3b01" /> },
+const menuItems: Array<{ id: string; label: string; icon: React.ReactNode; to?: string }> = [
+  { id: "profile", label: "My Profile", to: "/myProfile", icon: <FaRegUser size={14} color="#fa3b01" /> },
   { id: "orders", label: "Past Orders", icon: <BsBoxSeam size={14} color="#2563eb" /> },
   { id: "addresses", label: "Saved Addresses", icon: <GrLocationPin size={14} color="#16a34a" /> },
   { id: "payments", label: "Payment Methods", icon: <MdOutlinePayments size={14} color="#9333ea" /> },
@@ -93,7 +93,7 @@ const NavItem = ({ item }: { item: NavItem }) => (
 
 
 const Navbar = () => {
-  const {data: user, isLoading} = useCurrentUser();
+  const { data: user } = useCurrentUser();
   const navigate = useNavigate();
   const logoutMutation = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -133,6 +133,11 @@ const Navbar = () => {
         console.error("Failed to fetch guest token:", error);
       });
     }});
+  };
+
+  const handleMenuItemClick = (to?: string) => {
+    setIsMenuOpen(false);
+    if (to) navigate(to);
   };
 
   return(
@@ -195,7 +200,7 @@ const Navbar = () => {
                         type="button"
                         role="menuitem"
                         className="navbar-nav-profile-signed-in-dropdown-body-item-group"
-                        onClick={() => setIsMenuOpen(false)}
+                        onClick={() => handleMenuItemClick(item.to)}
                       >
                         {item.icon} <span>{item.label}</span>
                       </button>
