@@ -19,6 +19,7 @@ import "./Navbar.scss";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 import { useLogout } from "../../features/auth/useAuthMutations";
 import { initialToken } from "../../features/auth/api";
+import Loader from "../common/Loader";
 
 const getInitials = (name: string | undefined) => {
   if (!name) return "";
@@ -95,7 +96,7 @@ const NavItem = ({ item }: { item: NavItem }) => (
 const Navbar = () => {
   const {data: user, isLoading} = useCurrentUser();
   const navigate = useNavigate();
-  const logoutMutation = useLogout();
+  const {mutate:logoutMutation, isPending: isLogoutPending} = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -125,7 +126,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     setIsMenuOpen(false);
-    logoutMutation.mutate(undefined, { onSuccess: () => {
+    logoutMutation(undefined, { onSuccess: () => {
       navigate("/");
       initialToken().then(({ requestToken }) => {
         localStorage.setItem("guestToken", requestToken);
@@ -137,6 +138,10 @@ const Navbar = () => {
 
   return(
   <header className={`navbar${user ? " navbar--signed-in" : ""}`}>
+   <Loader
+    isLoading={isLoading || isLogoutPending}
+    message={isLogoutPending ? "Logging out..." : "Loading user..."}
+   />
     <div className="navbar-child">
       <div className="navbar-container">
         <div className="navbar-brand">
