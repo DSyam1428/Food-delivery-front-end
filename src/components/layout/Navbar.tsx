@@ -94,7 +94,7 @@ const NavItem = ({ item }: { item: NavItem }) => (
 
 
 const Navbar = () => {
-  const { data: user } = useCurrentUser();
+  const { data: user, isLoading } = useCurrentUser();
   const navigate = useNavigate();
   const {mutate:logoutMutation, isPending: isLogoutPending} = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);

@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import {  login, logout, register } from "./api";
+import {  login, logout, register, updateUser } from "./api";
 import { currentUserKey } from "./useCurrentUser";
-import type { IUser } from "./types";
+import type { IUser } from "../../types/user-types";
 
 const cacheUser = (queryClient: QueryClient, user: IUser) => {
   queryClient.setQueryDefaults(currentUserKey, { gcTime: Infinity });
@@ -50,3 +50,18 @@ export const useLogout = () => {
     },
   });
 };
+
+export const useUpdateUser = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateUser,
+    onSuccess: async (response) => {
+      if (response) {
+        cacheUser(queryClient, response);
+        //await queryClient.invalidateQueries({ queryKey: ["auth"], exact: true });
+        await queryClient.invalidateQueries({ queryKey: currentUserKey, exact: true });
+      }
+    }
+  })
+}

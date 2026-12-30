@@ -1,6 +1,6 @@
 import {  useQuery } from "@tanstack/react-query";
 import { getCurrentUser } from "./api";
-import type { IUser } from "./types";
+import type { IUser } from "../../types/user-types";
 import { useAuthQuery } from "./useAuthQuery";
 
 export const currentUserKey = ["user"] as const;

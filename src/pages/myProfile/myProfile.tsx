@@ -8,10 +8,18 @@ import "./myProfile.scss";
 import { BsBoxSeam } from "react-icons/bs";
 import { MdOutlinePayments } from "react-icons/md";
 import { GoGear } from "react-icons/go";
+import ProfileDetails from "./components/ProfileDetails/ProfileDetails";
+
+const MyProfileButtons = (activeButton: string) => [
+  { key: "profile", label: "Profile Details", icon: <FaRegUser size={14} color={`${activeButton === "profile" ? "#ffffff" : "#fa3b01"}`} /> },
+  { key: "orders", label: "Order History", icon: <BsBoxSeam size={14} color={`${activeButton === "orders" ? "#ffffff" : "#2563eb"}`} /> },
+  { key: "payments", label: "Payment Methods", icon: <MdOutlinePayments size={14} color={`${activeButton === "payments" ? "#ffffff" : "#9333ea"}`} /> },
+  { key: "settings", label: "Account Settings", icon: <GoGear size={14} color={`${activeButton === "settings" ? "#ffffff" : "#4b5563"}`} /> },
+];
 
 const MyProfile = () => {
   const { data: user } = useCurrentUser();
-  const [activeButton, setActiveButton] = useState<string | null>("profile");
+  const [activeButton, setActiveButton] = useState<string>("profile");
 
   const logoutMutation = useLogout();
   const handleLogout = () => {
@@ -53,20 +61,19 @@ const MyProfile = () => {
         </div>
         <div className="profile-info-buttons-container">
           <div className="profile-info-buttons">
-            <button type="button" className={`profile-info-button ${activeButton === "profile" ? "active" : ""}`} onClick={() => setActiveButton("profile")}>
-             <FaRegUser size={14} color={`${activeButton === "profile" ? "#ffffff" : "#fa3b01"}`} /> Profile Details
+            {MyProfileButtons(activeButton).map(({key, label, icon}) => (
+              <button key={key} type="button" className={`profile-info-button ${activeButton === key ? "active" : ""}`} onClick={() => setActiveButton(key)}>
+             {icon} {label}
             </button>
-            <button type="button" className={`profile-info-button ${activeButton === "orders" ? "active" : ""}`} onClick={() => setActiveButton("orders")}>
-             <BsBoxSeam size={14} color="#2563eb" /> Order History
-            </button>
-            <button type="button" className={`profile-info-button ${activeButton === "payments" ? "active" : ""}`} onClick={() => setActiveButton("payments")}>
-            <MdOutlinePayments size={14} color="#9333ea" />  Payment Methods
-            </button>
-            <button type="button" className={`profile-info-button ${activeButton === "settings" ? "active" : ""}`} onClick={() => setActiveButton("settings")}>
-             <GoGear size={14} color="#4b5563" /> Account Settings
-            </button>
+            ) )}
           </div>
         </div>
+      </div>
+      <div className="profile-details-content">
+        {activeButton === "profile" && <ProfileDetails user={user} />}
+        {/* {activeButton === "orders" && <OrderHistory user={user} />}
+        {activeButton === "payments" && <PaymentMethods user={user} />}
+        {activeButton === "settings" && <AccountSettings user={user} />} */}
       </div>
     </div>
   );
