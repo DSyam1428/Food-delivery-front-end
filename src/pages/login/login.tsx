@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { isAxiosError } from "axios";
 import "./login.scss";
@@ -7,6 +7,7 @@ import { IoIosArrowRoundForward } from "react-icons/io";
 import { MdOutlineMail } from "react-icons/md";
 import { useLogin } from "../../features/auth/useAuthMutations";
 import { initialToken } from "../../features/auth/api";
+import Loader from "../../components/common/Loader";
 
 type LoginMethod = "mobile" | "email";
 
@@ -16,7 +17,7 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
-  const loginMutation = useLogin();
+  const { mutate: loginMutation, isPending } = useLogin();
 
 
   const isMobileMethod = loginMethod === "mobile";
@@ -26,7 +27,7 @@ const Login = () => {
     navigate(-1);
   }
 
-  const handleLogin = (event?: FormEvent<HTMLFormElement>) => {
+  const handleLogin = (event?: SubmitEvent<HTMLFormElement>) => {
     event?.preventDefault();
     const identifier = inputValue.trim();
 
@@ -50,7 +51,7 @@ const Login = () => {
       ? { phone: identifier.replace(/\D/g, ""), password }
       : { email: identifier, password };
 
-    loginMutation.mutate(credentials, {
+    loginMutation(credentials, {
       onSuccess: () => {
         setErrorMessage("");
         navigate("/");
@@ -87,6 +88,7 @@ const Login = () => {
 
   return (
     <div className="login-page">
+      {isPending && <Loader isLoading={isPending} message="Logging in..." />}
       <div className="login-container">
         {/* Header with close icon */}
         <div className="login-header-top">
@@ -151,8 +153,8 @@ const Login = () => {
             />
             <span className="input-error">{errorMessage}</span>
           </div>
-          <button type="submit" className="login-submit-btn" disabled={loginMutation.isPending}>
-            {loginMutation.isPending ? "Logging in..." : "Login"}
+          <button type="submit" className="login-submit-btn" disabled={isPending}>
+            Login
           </button>
           <div className="login-or">--or--</div>
           <button type="button" className="login-submit-btn" onClick={handleOtp}>
