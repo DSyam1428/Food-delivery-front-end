@@ -327,7 +327,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 4px;
+    padding: 0 2px;
     border-radius: 6px;
     color: #b92b00;
     font-size: 14px;
@@ -346,5 +346,7 @@
     flex-shrink: 0;
     font-size: 16px;
     color: #b92b00;
+    position: relative;
+    top: 1.12px;
   }
 }
