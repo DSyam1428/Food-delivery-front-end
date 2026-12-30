@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { isAxiosError } from "axios";
 import "./login.scss";
 import { IoClose, IoPhonePortrait } from "react-icons/io5";
-import { IoIosArrowRoundForward } from "react-icons/io";
+import { IoIosArrowRoundForward, IoIosLock  } from "react-icons/io";
 import { MdOutlineMail } from "react-icons/md";
 import { useLogin } from "../../features/auth/useAuthMutations";
 import { initialToken } from "../../features/auth/api";
@@ -152,6 +152,10 @@ const Login = () => {
               required
             />
             <span className="input-error">{errorMessage}</span>
+          </div>
+          <div className="forgot-password">
+            <IoIosLock className="forgot-password-icon" />
+            <Link to="/forgot-password">Forgot Password?</Link>
           </div>
           <button type="submit" className="login-submit-btn" disabled={isPending}>
             Login

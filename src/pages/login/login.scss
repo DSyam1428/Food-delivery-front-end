@@ -315,3 +315,36 @@
     color: var(--text-h-primary);
   }
 }
+
+.forgot-password {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 8px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: 6px;
+    color: #b92b00;
+    font-size: 14px;
+    font-weight: var(--font-weight-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s, background-color 0.2s;
+
+    &:focus-visible {
+      outline: 2px solid #b92b00;
+      outline-offset: 2px;
+    }
+  }
+
+  .forgot-password-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: #b92b00;
+  }
+}
