@@ -1,5 +1,6 @@
 import axiosClient from "../../api/axiosClient";
-import type { ILogin, ILoginResponse, ISignup, IUser, IAuthQueryResponse } from "./types";
+import type { ILogin, ILoginResponse, IAuthQueryResponse } from "./types";
+import type { IUser, ISignup } from "../../types/user-types";
 
 export const initialToken = async () => {
   const response = await axiosClient.get<{ requestToken: string }>("/Antiforgery/token");
@@ -19,14 +20,28 @@ export const login = async (credentials: ILogin) : Promise<ILoginResponse>  => {
 };
 
 export const register = async (user: ISignup) => {
-  const response = await axiosClient.post<ILoginResponse>("/Users/Register", user);
-  return response.data;
+  const response = await axiosClient.post<IUser>("/Users/Register", user);
+  return response;
 };
 
 export const getCurrentUser = async () => {
   const response = await axiosClient.get<{ data: IUser }>("/Users/currentUser");
   const currentUser = response.data;
   return currentUser?.data;
+};
+
+export const updateUser = async (user: IUser) => {
+  const response = await axiosClient.put<{
+    isSuccess: boolean;
+    message?: string;
+    data?: IUser;
+  }>("/Users/updateUser", user);
+
+  if (!response.data.isSuccess || !response.data.data) {
+    throw new Error(response.data.message || "User update failed");
+  }
+
+  return response.data.data;
 };
 
 export const isAuthenticated = async () : Promise<boolean> => {
