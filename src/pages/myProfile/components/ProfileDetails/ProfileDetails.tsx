@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { isAxiosError } from "axios";
 import type { IUser } from "../../../../types/user-types";
 import { useUpdateUser } from "../../../../features/auth/useAuthMutations";
+import { toast } from 'react-toastify';
 import "./ProfileDetails.scss";
 
 const fields = [
@@ -44,7 +45,13 @@ const ProfileDetails = ({ user }: { user: IUser }) => {
     if (isPending || !hasChanges) return;
 
     mutate({ ...user, ...formData }, {
-      onSuccess: (updatedUser) => setFormData(getDraft(updatedUser)),
+      onSuccess: (updatedUser) => {
+        setFormData(getDraft(updatedUser));
+        toast.success(`Profile updated successfully.`);
+      },
+      onError: (error) => {
+        toast.error(error?.message || "Failed to update profile.");
+      }
     });
   };
 
