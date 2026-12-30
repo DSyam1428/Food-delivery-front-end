@@ -19,6 +19,7 @@ import "./Navbar.scss";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 import { useLogout } from "../../features/auth/useAuthMutations";
 import { initialToken } from "../../features/auth/api";
+import Loader from "../common/Loader";
 
 const getInitials = (name: string | undefined) => {
   if (!name) return "";
@@ -30,8 +31,8 @@ const getInitials = (name: string | undefined) => {
     .join("");
 }
 
-const menuItems = [
-  { id: "profile", label: "My Profile", icon: <FaRegUser size={14} color="#fa3b01" /> },
+const menuItems: Array<{ id: string; label: string; icon: React.ReactNode; to?: string }> = [
+  { id: "profile", label: "My Profile", to: "/myProfile", icon: <FaRegUser size={14} color="#fa3b01" /> },
   { id: "orders", label: "Past Orders", icon: <BsBoxSeam size={14} color="#2563eb" /> },
   { id: "addresses", label: "Saved Addresses", icon: <GrLocationPin size={14} color="#16a34a" /> },
   { id: "payments", label: "Payment Methods", icon: <MdOutlinePayments size={14} color="#9333ea" /> },
@@ -93,9 +94,9 @@ const NavItem = ({ item }: { item: NavItem }) => (
 
 
 const Navbar = () => {
-  const {data: user, isLoading} = useCurrentUser();
+  const { data: user, isLoading } = useCurrentUser();
   const navigate = useNavigate();
-  const logoutMutation = useLogout();
+  const {mutate:logoutMutation, isPending: isLogoutPending} = useLogout();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -125,7 +126,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     setIsMenuOpen(false);
-    logoutMutation.mutate(undefined, { onSuccess: () => {
+    logoutMutation(undefined, { onSuccess: () => {
       navigate("/");
       initialToken().then(({ requestToken }) => {
         localStorage.setItem("guestToken", requestToken);
@@ -135,8 +136,17 @@ const Navbar = () => {
     }});
   };
 
+  const handleMenuItemClick = (to?: string) => {
+    setIsMenuOpen(false);
+    if (to) navigate(to);
+  };
+
   return(
   <header className={`navbar${user ? " navbar--signed-in" : ""}`}>
+   <Loader
+    isLoading={isLoading || isLogoutPending}
+    message={isLogoutPending ? "Logging out..." : "Loading user..."}
+   />
     <div className="navbar-child">
       <div className="navbar-container">
         <div className="navbar-brand">
@@ -195,7 +205,7 @@ const Navbar = () => {
                         type="button"
                         role="menuitem"
                         className="navbar-nav-profile-signed-in-dropdown-body-item-group"
-                        onClick={() => setIsMenuOpen(false)}
+                        onClick={() => handleMenuItemClick(item.to)}
                       >
                         {item.icon} <span>{item.label}</span>
                       </button>
