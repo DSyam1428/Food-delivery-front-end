@@ -28,6 +28,10 @@ const router = createBrowserRouter([
             {
                 path: "myProfile",
                 element: <MyProfile />
+            },
+            {
+                path: "forgot-password",
+                element: <div>Forgot Password</div>
             }
         ]
     }
